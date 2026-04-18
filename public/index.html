@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MindEase AI - Teman Ceritamu</title>
+    <!-- Menggunakan Tailwind CSS untuk styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome untuk Icon -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap');
+        
+        body { font-family: 'Plus Jakarta Sans', sans-serif; }
+        
+        /* Custom Scrollbar agar lebih rapi */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+
+        /* Animasi */
+        .fade-in-up {
+            animation: fadeInUp 0.4s ease-out forwards;
+        }
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(15px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Animasi titik-titik saat AI mengetik */
+        .typing-dot {
+            animation: typingBounce 1.4s infinite ease-in-out both;
+        }
+        .typing-dot:nth-child(1) { animation-delay: -0.32s; }
+        .typing-dot:nth-child(2) { animation-delay: -0.16s; }
+        @keyframes typingBounce {
+            0%, 80%, 100% { transform: scale(0); }
+            40% { transform: scale(1); }
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-teal-50 via-cyan-50 to-blue-100 min-h-screen flex items-center justify-center p-4">
+    
+    <!-- Wadah Utama Chat (Efek Kaca/Glassmorphism) -->
+    <div class="w-full max-w-lg bg-white/80 backdrop-blur-xl shadow-2xl shadow-teal-900/10 rounded-3xl overflow-hidden border border-white/50 flex flex-col h-[85vh]">
+        
+        <!-- Header -->
+        <div class="bg-gradient-to-r from-teal-500 to-cyan-600 p-5 text-white flex items-center justify-between shadow-md z-10">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 bg-white/20 rounded-full flex items-center justify-center border border-white/40">
+                    <i class="fa-solid fa-leaf text-xl"></i>
+                </div>
+                <div>
+                    <h1 class="font-bold text-lg leading-tight" id="persona-title">MindEase AI</h1>
+                    <p class="text-xs text-teal-100 flex items-center gap-1">
+                        <span class="w-2 h-2 rounded-full bg-green-400 animate-pulse"></span> Online
+                    </p>
+                </div>
+            </div>
+            <button onclick="clearChat()" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center transition-colors" title="Bersihkan Chat">
+                <i class="fa-solid fa-rotate-right text-sm"></i>
+            </button>
+        </div>
+
+        <!-- Pilihan Persona AI -->
+        <div id="persona-selection" class="p-5 bg-white/90 border-b border-teal-100/50 backdrop-blur-md">
+            <h3 class="text-sm font-semibold text-gray-700 mb-3 text-center">Pilih Asisten AI yang Kamu Butuhkan</h3>
+            <div class="grid grid-cols-2 gap-3">
+                <button onclick="selectPersona('mental-health')" class="persona-btn bg-teal-50 border border-teal-200 text-teal-700 hover:bg-teal-100 transition p-3 rounded-xl text-sm font-medium">
+                    <i class="fa-solid fa-leaf mr-2"></i>MindEase<br><span class="text-xs opacity-75">Kesehatan Mental</span>
+                </button>
+                <button onclick="selectPersona('education')" class="persona-btn bg-blue-50 border border-blue-200 text-blue-700 hover:bg-blue-100 transition p-3 rounded-xl text-sm font-medium">
+                    <i class="fa-solid fa-graduation-cap mr-2"></i>EduBot<br><span class="text-xs opacity-75">Pendidikan</span>
+                </button>
+                <button onclick="selectPersona('coding')" class="persona-btn bg-purple-50 border border-purple-200 text-purple-700 hover:bg-purple-100 transition p-3 rounded-xl text-sm font-medium">
+                    <i class="fa-solid fa-code mr-2"></i>CodeMate<br><span class="text-xs opacity-75">Programming</span>
+                </button>
+                <button onclick="selectPersona('customer-service')" class="persona-btn bg-green-50 border border-green-200 text-green-700 hover:bg-green-100 transition p-3 rounded-xl text-sm font-medium">
+                    <i class="fa-solid fa-headset mr-2"></i>HelpBot<br><span class="text-xs opacity-75">Customer Service</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Area Chat -->
+        <div id="chat-box" class="flex-1 overflow-y-auto p-5 space-y-5 bg-transparent">
+            
+        </div>
+
+        <!-- Area Input -->
+        <div class="p-4 bg-white/90 border-t border-teal-100/50 backdrop-blur-md">
+            <div class="flex gap-2 items-end">
+                <div class="flex-1 bg-gray-50 border border-gray-200 rounded-2xl flex items-center px-4 py-1 focus-within:border-teal-400 focus-within:ring-2 focus-within:ring-teal-100 transition-all">
+                    <input type="text" id="user-input" class="w-full bg-transparent py-2 outline-none text-sm text-gray-700 placeholder-gray-400" placeholder="Ketik pesanmu di sini..." onkeypress="if(event.key==='Enter') handleSend()">
+                </div>
+                <button onclick="handleSend()" class="w-12 h-11 bg-teal-500 hover:bg-teal-600 text-white rounded-2xl flex items-center justify-center shadow-lg shadow-teal-500/30 transition-transform active:scale-95 flex-shrink-0">
+                    <i class="fa-solid fa-paper-plane"></i>
+                </button>
+            </div>
+            <div class="text-center mt-2">
+                <span class="text-[10px] text-gray-400">Powered by Google Gemini 2.5 Flash</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- LOGIKA JAVASCRIPT & API GEMINI -->
+    <script>
+        const chatBox = document.getElementById('chat-box');
+        const userInput = document.getElementById('user-input');
+        const personaSelection = document.getElementById('persona-selection');
+        const storageKey = 'mindEaseChatHistory';
+        const personaKey = 'selectedPersona';
+        let conversation = [];
+        let currentPersona = localStorage.getItem(personaKey) || 'mental-health';
+
+        // Load history on init
+        window.addEventListener('load', () => {
+            const saved = localStorage.getItem(storageKey);
+            if (saved) {
+                try {
+                    conversation = JSON.parse(saved);
+                    conversation.forEach(msg => appendMessage(msg.role === 'user' ? 'user' : 'ai', msg.text));
+                } catch (e) {
+                    console.warn('Failed to load chat history', e);
+                }
+            }
+            // Update title based on persona
+            const titleElement = document.getElementById('persona-title');
+            switch(currentPersona) {
+                case 'mental-health': titleElement.textContent = 'MindEase AI'; break;
+                case 'education': titleElement.textContent = 'EduBot AI'; break;
+                case 'coding': titleElement.textContent = 'CodeMate AI'; break;
+                case 'customer-service': titleElement.textContent = 'HelpBot AI'; break;
+            }
+            // Hide persona selection if already selected, and show options if no history
+            if (conversation.length > 0) {
+                personaSelection.style.display = 'none';
+            } else if (currentPersona !== 'mental-health' || localStorage.getItem(personaKey)) {
+                personaSelection.style.display = 'none';
+                showChatOptions(currentPersona);
+            }
+        });
+
+        // Save history
+        function saveHistory() {
+            localStorage.setItem(storageKey, JSON.stringify(conversation));
+        }
+
+        // Select persona
+        function selectPersona(persona) {
+            currentPersona = persona;
+            localStorage.setItem(personaKey, persona);
+            personaSelection.style.display = 'none';
+            // Update title
+            const titleElement = document.getElementById('persona-title');
+            switch(persona) {
+                case 'mental-health': titleElement.textContent = 'MindEase AI'; break;
+                case 'education': titleElement.textContent = 'EduBot AI'; break;
+                case 'coding': titleElement.textContent = 'CodeMate AI'; break;
+                case 'customer-service': titleElement.textContent = 'HelpBot AI'; break;
+            }
+            // Show chat options based on persona
+            showChatOptions(persona);
+        }
+
+        // Show chat options based on persona
+        function showChatOptions(persona) {
+            let options = [];
+            switch(persona) {
+                case 'mental-health':
+                    options = [
+                        'Aku merasa sangat stres dengan pekerjaan hari ini',
+                        'Bantu aku teknik relaksasi yang sederhana',
+                        'Berikan motivasi untuk menghadapi hari ini'
+                    ];
+                    break;
+                case 'education':
+                    options = [
+                        'Jelaskan konsep matematika dasar',
+                        'Bantu pelajari kosakata bahasa Inggris',
+                        'Ceritakan sejarah Indonesia singkat'
+                    ];
+                    break;
+                case 'coding':
+                    options = [
+                        'Bantu debug error JavaScript',
+                        'Jelaskan algoritma sorting',
+                        'Cara membuat website sederhana'
+                    ];
+                    break;
+                case 'customer-service':
+                    options = [
+                        'Informasi produk terbaru',
+                        'Cara mengajukan komplain',
+                        'Jawab pertanyaan umum (FAQ)'
+                    ];
+                    break;
+            }
+
+            const optionsDiv = document.createElement('div');
+            optionsDiv.className = 'flex items-start gap-3 fade-in-up';
+            optionsDiv.innerHTML = `
+                <div class="w-8 h-8 rounded-full bg-teal-100 flex items-center justify-center flex-shrink-0 border border-teal-200">
+                    <i class="fa-solid fa-robot text-teal-600 text-sm"></i>
+                </div>
+                <div class="bg-white p-4 rounded-2xl rounded-tl-none shadow-sm border border-gray-100 max-w-[80%] text-gray-700 text-sm">
+                    <p>Halo! Saya siap membantu kamu. Pilih topik yang ingin dibahas:</p>
+                    <div class="mt-3 flex flex-wrap gap-2" id="chat-options">
+                        ${options.map(option => `<button onclick="selectChatOption('${option}')" class="text-xs bg-teal-50 text-teal-700 border border-teal-200 px-3 py-1.5 rounded-full hover:bg-teal-100 transition">${option}</button>`).join('')}
+                    </div>
+                </div>
+            `;
+            chatBox.appendChild(optionsDiv);
+            chatBox.scrollTop = chatBox.scrollHeight;
+        }
+
+        // Select chat option
+        function selectChatOption(text) {
+            userInput.value = text;
+            handleSend();
+            // Remove options after selection
+            const optionsDiv = document.getElementById('chat-options');
+            if (optionsDiv) optionsDiv.style.display = 'none';
+        }
+
+        // Fungsi untuk menambahkan pesan ke layar
+        function appendMessage(sender, text) {
+            const msgDiv = document.createElement('div');
+            msgDiv.className = sender === 'user' 
+                ? 'flex items-end justify-end gap-2 fade-in-up' 
+                : 'flex items-start gap-3 fade-in-up';
+
+            if (sender === 'user') {
+                msgDiv.innerHTML = `
+                    <div class="bg-teal-600 text-white p-3 rounded-2xl rounded-br-none shadow-md max-w-[80%] text-sm">
+                        ${text}
+                    </div>
+                    <div class="w-6 h-6 rounded-full bg-gray-200 flex items-center justify-center flex-shrink-0 overflow-hidden border border-gray-300">
+                        <i class="fa-solid fa-user text-gray-500 text-[10px]"></i>
+                    </div>
+                `;
+            } else {
+                // Memformat teks tebal dari Gemini (Markdown **teks** menjadi HTML <b>teks</b>)
+                const formattedText = text.replace(/\*\*(.*?)\*\*/g, '<b>$1</b>').replace(/\n/g, '<br>');
+                msgDiv.innerHTML = `
+                    <div class="w-8 h-8 rounded-full bg-teal-100 flex items-center justify-center flex-shrink-0 border border-teal-200 shadow-sm">
+                        <i class="fa-solid fa-robot text-teal-600 text-sm"></i>
+                    </div>
+                    <div class="bg-white p-3.5 rounded-2xl rounded-tl-none shadow-sm border border-gray-100 max-w-[80%] text-gray-700 text-sm leading-relaxed">
+                        ${formattedText}
+                    </div>
+                `;
+            }
+            
+            chatBox.appendChild(msgDiv);
+            chatBox.scrollTop = chatBox.scrollHeight;
+        }
+
+        // Animasi "Mengetik..."
+        function showTypingIndicator() {
+            const typingMsg = document.createElement('div');
+            typingMsg.id = 'typing-indicator';
+            typingMsg.className = 'flex items-start gap-3 fade-in-up';
+            typingMsg.innerHTML = `
+                <div class="w-8 h-8 rounded-full bg-teal-100 flex items-center justify-center flex-shrink-0 border border-teal-200">
+                    <i class="fa-solid fa-robot text-teal-600 text-sm"></i>
+                </div>
+                <div class="bg-white p-4 rounded-2xl rounded-tl-none shadow-sm border border-gray-100 flex gap-1 items-center">
+                    <div class="w-2 h-2 bg-teal-400 rounded-full typing-dot"></div>
+                    <div class="w-2 h-2 bg-teal-400 rounded-full typing-dot"></div>
+                    <div class="w-2 h-2 bg-teal-400 rounded-full typing-dot"></div>
+                </div>
+            `;
+            chatBox.appendChild(typingMsg);
+            chatBox.scrollTop = chatBox.scrollHeight;
+        }
+
+        function removeTypingIndicator() {
+            const indicator = document.getElementById('typing-indicator');
+            if (indicator) indicator.remove();
+        }
+
+        // Logika Utama Mengirim Pesan ke Backend
+        async function handleSend() {
+            const message = userInput.value.trim();
+            if (!message) return;
+
+            // Hapus chat options jika ada
+            const optionsDiv = document.getElementById('chat-options');
+            if(optionsDiv) optionsDiv.style.display = 'none';
+
+            // 1. Tampilkan pesan user
+            appendMessage('user', message);
+            conversation.push({ role: 'user', text: message });
+            saveHistory();
+            userInput.value = '';
+
+            // 2. Tampilkan animasi mengetik
+            showTypingIndicator();
+
+            try {
+                // Kirim ke backend
+                const response = await fetch('/api/chat', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ conversation, persona: currentPersona })
+                });
+
+                if (!response.ok) throw new Error("Gagal mengambil respon dari server");
+
+                const data = await response.json();
+                const aiReply = data.result;
+
+                // 3. Hapus indikator dan tampilkan respon AI
+                removeTypingIndicator();
+                appendMessage('ai', aiReply);
+                conversation.push({ role: 'model', text: aiReply });
+                saveHistory();
+
+            } catch (error) {
+                removeTypingIndicator();
+                console.error(error);
+                appendMessage('ai', "Maaf, aku sedang tidak bisa terhubung ke server. Pastikan koneksi internet stabil ya.");
+            }
+        }
+
+        // Fungsi reset chat
+        function clearChat() {
+            chatBox.innerHTML = ``;
+            conversation = [];
+            localStorage.removeItem(storageKey);
+            localStorage.removeItem(personaKey);
+            personaSelection.style.display = 'block';
+            currentPersona = 'mental-health';
+            const titleElement = document.getElementById('persona-title');
+            titleElement.textContent = 'MindEase AI';
+        }
+    </script>
+</body>
+</html>
