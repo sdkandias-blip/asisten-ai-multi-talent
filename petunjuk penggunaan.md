@@ -1,4 +1,4 @@
-# 🤖 MindEase AI Chatbot
+# 🤖 MindEase AI Chatbot oleh GUSTI SAID KANDIAS
 
 Full-stack AI chatbot dengan multiple persona menggunakan Google Gemini 2.5 Flash. Aplikasi web modern dengan interface yang ramah pengguna untuk berbagai kebutuhan: kesehatan mental, pendidikan, programming, dan customer service.
 
