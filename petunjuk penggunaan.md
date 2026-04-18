@@ -2,7 +2,7 @@
 
 Full-stack AI chatbot dengan multiple persona menggunakan Google Gemini 2.5 Flash. Aplikasi web modern dengan interface yang ramah pengguna untuk berbagai kebutuhan: kesehatan mental, pendidikan, programming, dan customer service.
 
-![Chatbot Preview](https://via.placeholder.com/800x400/4f46e5/ffffff?text=MindEase+AI+Chatbot)
+![Chatbot Preview]([https://via.placeholder.com/800x400/4f46e5/ffffff?text=MindEase+AI+Chatbot](https://sdkandias-blip-asisten-ai-multi-tal.vercel.app/))
 
 ## ✨ Fitur Utama
 
