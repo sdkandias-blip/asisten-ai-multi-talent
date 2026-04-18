@@ -263,7 +263,7 @@ Distributed under the MIT License. See `LICENSE` for more information.
 
 Jika ada pertanyaan atau masalah:
 - Buat issue di GitHub
-- Email: support@example.com
+- Email: sdkandias1@gmail.com
 - Dokumentasi: [Wiki](https://github.com/username/gemini-chatbot/wiki)
 
 ---
